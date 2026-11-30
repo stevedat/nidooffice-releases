@@ -1,7 +1,7 @@
 name: nidooffice
 title: NidoOffice
 base: core22
-version: '0.13.1'
+version: '0.13.2'
 summary: Local-first AI Office Suite for Word, Excel, PowerPoint, PDF & Markdown
 description: |
   NidoOffice is a unified, local-first AI office suite built on Apache-2.0
@@ -107,7 +107,7 @@ parts:
       craftctl default
       ARCH="${CRAFT_ARCH_BUILD_FOR:-$(dpkg --print-architecture)}"
       REPO="stevedat/nidooffice-releases"
-      VER="0.13.1"
+      VER="0.13.2"
       if [ "$ARCH" = "arm64" ] && [ -d "apps/shell/release/linux-arm64-unpacked" ]; then
         exit 0
       elif [ "$ARCH" != "arm64" ] && [ -d "apps/shell/release/linux-unpacked" ]; then
