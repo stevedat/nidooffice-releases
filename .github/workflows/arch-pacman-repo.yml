@@ -1,0 +1,210 @@
+name: Build & Publish Arch Pacman Repository
+
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Release version without leading v (leave empty for latest stable v* release)"
+        required: false
+        default: ""
+
+permissions:
+  contents: write
+
+concurrency:
+  group: arch-pacman-repo
+  cancel-in-progress: false
+
+jobs:
+  resolve-version:
+    name: Resolve Release Version
+    # Never trigger recursively on arch-* repo tag updates
+    if: github.event_name == 'workflow_dispatch' || !startsWith(github.event.release.tag_name, 'arch-')
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.resolve.outputs.version }}
+      sha256_x86_64: ${{ steps.resolve.outputs.sha256_x86_64 }}
+      sha256_aarch64: ${{ steps.resolve.outputs.sha256_aarch64 }}
+    steps:
+      - name: Determine target version and checksums
+        id: resolve
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          INPUT_VERSION: ${{ inputs.version }}
+          EVENT_TAG: ${{ github.event.release.tag_name }}
+        run: |
+          set -euo pipefail
+          if [[ -n "${INPUT_VERSION}" ]]; then
+            TAG="v${INPUT_VERSION#v}"
+          elif [[ -n "${EVENT_TAG}" ]]; then
+            TAG="${EVENT_TAG}"
+          else
+            TAG=$(gh api "repos/${GITHUB_REPOSITORY}/releases/latest" --jq '.tag_name')
+          fi
+          VERSION="${TAG#v}"
+          echo "Resolved release tag: ${TAG} (version: ${VERSION})"
+
+          curl -fsSL "https://github.com/${GITHUB_REPOSITORY}/releases/download/${TAG}/SHA256SUMS.txt" -o SHA256SUMS.txt
+          SHA_AMD64=$(awk -v f="nidooffice_${VERSION}_amd64.deb" '$2 == f {print $1; exit}' SHA256SUMS.txt)
+          SHA_ARM64=$(awk -v f="nidooffice_${VERSION}_arm64.deb" '$2 == f {print $1; exit}' SHA256SUMS.txt)
+
+          if [[ -z "${SHA_AMD64}" || -z "${SHA_ARM64}" ]]; then
+            echo "::error::Could not find amd64/arm64 .deb checksums in SHA256SUMS.txt for ${TAG}"
+            cat SHA256SUMS.txt
+            exit 1
+          fi
+
+          echo "version=${VERSION}" >> "${GITHUB_OUTPUT}"
+          echo "sha256_x86_64=${SHA_AMD64}" >> "${GITHUB_OUTPUT}"
+          echo "sha256_aarch64=${SHA_ARM64}" >> "${GITHUB_OUTPUT}"
+
+  build-arch-packages:
+    name: Build Pacman Packages (${{ matrix.arch }})
+    needs: resolve-version
+    runs-on: ubuntu-latest
+    container:
+      image: archlinux:base-devel
+    strategy:
+      fail-fast: false
+      matrix:
+        arch: [x86_64, aarch64]
+    steps:
+      - name: Initialize pacman and install build helpers
+        run: |
+          set -euo pipefail
+          pacman-key --init
+          pacman -Sy --noconfirm --needed git curl tar zstd libarchive
+
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Build nidooffice-bin .pkg.tar.zst and pacman repo database
+        env:
+          PKGVER: ${{ needs.resolve-version.outputs.version }}
+          SHA_X86_64: ${{ needs.resolve-version.outputs.sha256_x86_64 }}
+          SHA_AARCH64: ${{ needs.resolve-version.outputs.sha256_aarch64 }}
+          TARGET_ARCH: ${{ matrix.arch }}
+        run: |
+          set -euo pipefail
+          useradd -m builder
+          WORK=/tmp/nido-build
+          mkdir -p "${WORK}" /tmp/repo-out
+          cp packaging/aur/PKGBUILD "${WORK}/PKGBUILD"
+
+          sed -i \
+            -e "s/^pkgver=.*/pkgver=${PKGVER}/" \
+            -e "s/^sha256sums_x86_64=.*/sha256sums_x86_64=('${SHA_X86_64}')/" \
+            -e "s/^sha256sums_aarch64=.*/sha256sums_aarch64=('${SHA_AARCH64}')/" \
+            "${WORK}/PKGBUILD"
+
+          cp /etc/makepkg.conf "${WORK}/makepkg.conf"
+          sed -i "s/^CARCH=.*/CARCH=\"${TARGET_ARCH}\"/" "${WORK}/makepkg.conf"
+          sed -i "s/^PKGEXT=.*/PKGEXT='.pkg.tar.zst'/" "${WORK}/makepkg.conf"
+          chown -R builder:builder "${WORK}" /tmp/repo-out
+
+          su - builder -c "cd '${WORK}' && makepkg --config '${WORK}/makepkg.conf' -d --noconfirm"
+
+          PKG_FILE=$(ls "${WORK}"/nidooffice-bin-*.pkg.tar.zst | head -n 1)
+          echo "Built package: ${PKG_FILE}"
+          cp "${PKG_FILE}" /tmp/repo-out/
+
+          cd /tmp/repo-out
+          repo-add nidooffice.db.tar.gz ./*.pkg.tar.zst
+          # Replace symlinks with real files so GitHub Releases serves /nidooffice.db directly
+          rm -f nidooffice.db nidooffice.files
+          cp nidooffice.db.tar.gz nidooffice.db
+          cp nidooffice.files.tar.gz nidooffice.files
+          ls -lh /tmp/repo-out
+
+      - name: Upload built repo artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: arch-repo-${{ matrix.arch }}
+          path: /tmp/repo-out/*
+          retention-days: 1
+
+  publish-arch-repos:
+    name: Publish Arch Pacman Releases
+    needs: [resolve-version, build-arch-packages]
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        arch: [x86_64, aarch64]
+    steps:
+      - name: Download built repo artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: arch-repo-${{ matrix.arch }}
+          path: repo-files
+
+      - name: Publish prerelease tag arch-${{ matrix.arch }}
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TARGET_ARCH: ${{ matrix.arch }}
+          PKGVER: ${{ needs.resolve-version.outputs.version }}
+        run: |
+          set -euo pipefail
+          TAG="arch-${TARGET_ARCH}"
+          TITLE="Arch Linux Pacman Repository (${TARGET_ARCH}) — v${PKGVER}"
+          NOTES=$(printf '%s\n' \
+            "Automated Arch Linux Pacman repository for **NidoOffice v${PKGVER}** (\`${TARGET_ARCH}\`)." \
+            "" \
+            "Marked as a prerelease so \`/releases/latest\` remains pinned to standard \`vX.Y.Z\` releases." \
+            "" \
+            "### Add to \`/etc/pacman.conf\`" \
+            "\`\`\`ini" \
+            "[nidooffice]" \
+            "SigLevel = Optional TrustAll" \
+            "Server = https://github.com/${GITHUB_REPOSITORY}/releases/download/arch-\$arch" \
+            "\`\`\`" \
+            "" \
+            "Then run:" \
+            "\`\`\`bash" \
+            "sudo pacman -Sy nidooffice-bin" \
+            "\`\`\`")
+
+          if gh release view "${TAG}" -R "${GITHUB_REPOSITORY}" >/dev/null 2>&1; then
+            OLD_ASSETS=$(gh api "repos/${GITHUB_REPOSITORY}/releases/tags/${TAG}" --jq '.assets[].name')
+            for asset in ${OLD_ASSETS}; do
+              if [[ "${asset}" == nidooffice-bin-*.pkg.tar.zst ]]; then
+                gh release delete-asset "${TAG}" "${asset}" -R "${GITHUB_REPOSITORY}" --yes || true
+              fi
+            done
+            gh release edit "${TAG}" -R "${GITHUB_REPOSITORY}" --title "${TITLE}" --notes "${NOTES}" --prerelease
+          else
+            gh release create "${TAG}" -R "${GITHUB_REPOSITORY}" --title "${TITLE}" --notes "${NOTES}" --prerelease
+          fi
+
+          gh release upload "${TAG}" repo-files/* -R "${GITHUB_REPOSITORY}" --clobber
+
+  verify-live-pacman-install:
+    name: Verify Live pacman -Sy nidooffice-bin (x86_64)
+    needs: [resolve-version, publish-arch-repos]
+    runs-on: ubuntu-latest
+    container:
+      image: archlinux:latest
+    steps:
+      - name: Configure [nidooffice] repo and install via pacman
+        env:
+          PKGVER: ${{ needs.resolve-version.outputs.version }}
+        run: |
+          set -euo pipefail
+          printf '\n[nidooffice]\nSigLevel = Optional TrustAll\nServer = https://github.com/%s/releases/download/arch-$arch\n' "${GITHUB_REPOSITORY}" >> /etc/pacman.conf
+
+          pacman -Sy --noconfirm
+          pacman -Si nidooffice-bin
+          pacman -S --noconfirm nidooffice-bin
+
+          test -x /opt/NidoOffice/nidooffice
+          test -L /usr/bin/nidooffice
+          test -L /usr/bin/nidooffice-cli
+          test -f /usr/share/applications/nidooffice.desktop
+          test -f /usr/share/licenses/nidooffice-bin/LICENSE
+
+          INSTALLED_VER=$(pacman -Q nidooffice-bin)
+          echo "Installed: ${INSTALLED_VER}"
+          [[ "${INSTALLED_VER}" == "nidooffice-bin ${PKGVER}-1" ]]
+          /usr/bin/nidooffice-cli --version
