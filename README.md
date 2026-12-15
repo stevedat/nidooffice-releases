@@ -42,7 +42,9 @@ All links below automatically point to the latest official release (`Latest Rele
 
 ---
 
-## ⚡ Install via Homebrew (macOS)
+## ⚡ Install via Package Managers
+
+### macOS (Homebrew)
 
 ```bash
 brew install --cask stevedat/tap/nidooffice
@@ -52,6 +54,20 @@ Upgrade to the latest version:
 ```bash
 brew update && brew upgrade --cask nidooffice
 ```
+
+### Linux (APT, Pacstall, deb-get, AM, AUR, MX Linux, NixOS)
+
+Official Linux packaging manifests and redistribution guidelines are maintained in [`packaging/`](packaging/README.md):
+
+- **Direct `.deb` (`amd64` / `arm64`):** Download from the table above and run `sudo apt install ./nidooffice_0.13.4_amd64.deb`
+- **Universal `AppImage` (`x86_64` / `arm64`):** `chmod +x NidoOffice-linux-x64.AppImage && ./NidoOffice-linux-x64.AppImage`
+- **Debian / Ubuntu APT Repository (`apt.nido-holdings.com`):** GPG-signed APT repository (`ubuntu-nido.asc`)
+- **Arch / Manjaro / Garuda / CachyOS / BigLinux / Omarchy:** [`packaging/aur/PKGBUILD`](packaging/aur/PKGBUILD) (`nidooffice-bin`)
+- **Rhino Linux / Ubuntu / Debian:** [`packaging/pacstall/nidooffice-deb.pacscript`](packaging/pacstall/nidooffice-deb.pacscript) · [`packaging/deb-get/nidooffice`](packaging/deb-get/nidooffice)
+- **MX Linux:** [`packaging/mx-linux/nidooffice.pm`](packaging/mx-linux/nidooffice.pm)
+- **NixOS:** [`packaging/nixos/package.nix`](packaging/nixos/package.nix)
+
+> **Linux Distribution Maintainers:** Section 2(a) of [`LICENSE`](LICENSE) explicitly authorizes Linux distributions, package managers, and software catalogs to package and fetch unmodified official builds of NidoOffice Standard Edition directly from GitHub Releases.
 
 ---
 

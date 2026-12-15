@@ -1,0 +1,11 @@
+DEFVER=1
+ARCHS_SUPPORTED="amd64 arm64"
+get_github_releases "stevedat/nidooffice-releases" "latest"
+if [ "${ACTION}" != "prettylist" ]; then
+    URL=$(grep -m 1 "browser_download_url.*/nidooffice_[^\"/]*_${HOST_ARCH}\.deb\"" "${CACHE_FILE}" | cut -d '"' -f 4)
+    VERSION_PUBLISHED=$(cut -d '/' -f 8 <<< "${URL}")
+    VERSION_PUBLISHED="${VERSION_PUBLISHED#v}"
+fi
+PRETTY_NAME="NidoOffice"
+WEBSITE="https://office.nido-holdings.com/"
+SUMMARY="Local-first desktop office suite for Word (DOCX), Excel (XLSX), PowerPoint (PPTX), PDF, Markdown, and HTML."

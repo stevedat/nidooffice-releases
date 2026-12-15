@@ -16,11 +16,26 @@ COMPANY LIMITED ("Nido Holdings").
 
 2. Proprietary Rights & Redistribution
    NidoOffice is proprietary software; no open-source license is granted
-   to the Software itself. Except as expressly permitted in Section 1, you
-   may not modify, sell, sublicense, create derivative works from, or
-   redistribute the Software without prior written authorization from Nido
-   Holdings. For Linux distribution packaging or institutional mirror
-   authorization, please contact the address below.
+   to the Software itself. Except as expressly permitted in Section 1 and
+   Section 2(a), you may not modify, sell, sublicense, create derivative
+   works from, or redistribute the Software without prior written
+   authorization from Nido Holdings.
+
+   2(a). Linux Package Managers & Distribution Packaging Authorization
+   Nido Holdings grants non-exclusive, revocable permission to Linux
+   distributions, third-party package managers, and community software
+   catalogs (including, without limitation, AUR, Chaotic-AUR, Pacstall,
+   deb-get, AM/AppMan, AppImageHub, MX Linux, CaramOS, Nixpkgs, Flatpak
+   extra-data, Snapcraft, Homebrew, and Winget) to publish packaging
+   recipes, scripts, and metadata that download and install unmodified
+   official builds of NidoOffice Standard Edition directly from
+   https://github.com/stevedat/nidooffice-releases/releases or
+   https://apt.nido-holdings.com, provided that:
+   (i) binary payloads remain unmodified and retain original checksums,
+   (ii) this LICENSE notice is preserved, and
+   (iii) NidoOffice Standard Edition is offered free of charge.
+   For institutional mirror or ISO bundling inquiries, please contact the
+   address below.
 
 3. Restrictions on Reverse Engineering
    Except to the limited extent expressly permitted by applicable mandatory
