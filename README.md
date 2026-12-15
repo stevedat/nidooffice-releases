@@ -59,6 +59,7 @@ brew update && brew upgrade --cask nidooffice
 
 Official Linux packaging manifests and redistribution guidelines are maintained in [`packaging/`](packaging/README.md):
 
+- **Snap Store (Ubuntu / Zorin OS / Snap — Live now `v0.13.4`, `amd64` & `arm64`):** `sudo snap install nidooffice`
 - **Universal Linux (`AM` / `AppMan` — Live now for `x86_64` & `arm64`):** `am -i nidooffice` (or `appman -i nidooffice`)
 - **Direct `.deb` (`amd64` / `arm64`):** Download from the table above and run `sudo apt install ./nidooffice_0.13.4_amd64.deb`
 - **Universal `AppImage` (`x86_64` / `arm64`):** `chmod +x NidoOffice-linux-x64.AppImage && ./NidoOffice-linux-x64.AppImage`
