@@ -55,10 +55,11 @@ Upgrade to the latest version:
 brew update && brew upgrade --cask nidooffice
 ```
 
-### Linux (APT, Pacstall, deb-get, AM, AUR, MX Linux, NixOS)
+### Linux (AM, APT, Pacstall, deb-get, AppImageHub, AUR, MX Linux, NixOS)
 
 Official Linux packaging manifests and redistribution guidelines are maintained in [`packaging/`](packaging/README.md):
 
+- **Universal Linux (`AM` / `AppMan` — Live now for `x86_64` & `arm64`):** `am -i nidooffice` (or `appman -i nidooffice`)
 - **Direct `.deb` (`amd64` / `arm64`):** Download from the table above and run `sudo apt install ./nidooffice_0.13.4_amd64.deb`
 - **Universal `AppImage` (`x86_64` / `arm64`):** `chmod +x NidoOffice-linux-x64.AppImage && ./NidoOffice-linux-x64.AppImage`
 - **Debian / Ubuntu APT Repository (`apt.nido-holdings.com`):** GPG-signed APT repository (`ubuntu-nido.asc`)
