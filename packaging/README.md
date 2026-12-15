@@ -16,15 +16,29 @@ Per Section 2(a) of [`../LICENSE`](../LICENSE), Nido Holdings authorizes Linux d
 | **MX Linux (`mx-packageinstaller`)** | [`mx-linux/nidooffice.pm`](mx-linux/nidooffice.pm) | `amd64` | `NidoOffice-linux-x64.deb` |
 | **NixOS (`nixpkgs` / Flake)** | [`nixos/package.nix`](nixos/package.nix) | `x86_64-linux`, `aarch64-linux` | `NidoOffice-${version}{,-arm64}.AppImage` |
 
-### Quick Install on Arch Linux & Derivatives (Works Immediately Without AUR)
+### Quick Install on Arch Linux & Derivatives (Live Self-Hosted Pacman Repo)
+
+An automated Pacman repository (built and verified via GitHub Actions on every release for both `x86_64` and `aarch64`) is hosted directly on GitHub Releases (`arch-x86_64` and `arch-aarch64`):
 
 ```bash
-# Option 1: Build & install native pacman package directly from this repo
+# Option 1 (Recommended): One-line Pacman repo setup + auto-updating install
+curl -fsSL https://raw.githubusercontent.com/stevedat/nidooffice-releases/main/packaging/arch/install-pacman-repo.sh | bash
+
+# Option 2: Manual /etc/pacman.conf configuration
+cat <<'EOF' | sudo tee -a /etc/pacman.conf
+
+[nidooffice]
+SigLevel = Optional TrustAll
+Server = https://github.com/stevedat/nidooffice-releases/releases/download/arch-$arch
+EOF
+sudo pacman -Syu nidooffice-bin
+
+# Option 3: Build locally with makepkg (no custom repo needed)
 git clone --depth 1 https://github.com/stevedat/nidooffice-releases.git /tmp/nidooffice-pkg && \
   (cd /tmp/nidooffice-pkg/packaging/aur && makepkg -si) && \
   rm -rf /tmp/nidooffice-pkg
 
-# Option 2: Universal AppImage with auto-updates via AM / AppMan (already live)
+# Option 4: Universal AppImage with auto-updates via AM / AppMan
 am -i nidooffice
 ```
 

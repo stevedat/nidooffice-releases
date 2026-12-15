@@ -64,7 +64,11 @@ Official Linux packaging manifests and redistribution guidelines are maintained 
 - **Direct `.deb` (`amd64` / `arm64`):** Download from the table above and run `sudo apt install ./nidooffice_0.13.4_amd64.deb`
 - **Universal `AppImage` (`x86_64` / `arm64`):** `chmod +x NidoOffice-linux-x64.AppImage && ./NidoOffice-linux-x64.AppImage`
 - **Debian / Ubuntu APT Repository (`apt.nido-holdings.com`):** GPG-signed APT repository (`ubuntu-nido.asc`)
-- **Arch / Manjaro / Garuda / CachyOS / BigLinux / Omarchy:** [`packaging/aur/PKGBUILD`](packaging/aur/PKGBUILD) (`nidooffice-bin`)
+- **Arch / Manjaro / CachyOS / Garuda / BigLinux / Omarchy (Live Pacman Repo, `x86_64` & `aarch64`):**
+  ```bash
+  curl -fsSL https://raw.githubusercontent.com/stevedat/nidooffice-releases/main/packaging/arch/install-pacman-repo.sh | bash
+  ```
+  *(Or manually add `[nidooffice]` to `/etc/pacman.conf` — see [`packaging/README.md`](packaging/README.md), then run `sudo pacman -Syu nidooffice-bin`.)*
 - **Rhino Linux / Ubuntu / Debian:** [`packaging/pacstall/nidooffice-deb.pacscript`](packaging/pacstall/nidooffice-deb.pacscript) · [`packaging/deb-get/nidooffice`](packaging/deb-get/nidooffice)
 - **MX Linux:** [`packaging/mx-linux/nidooffice.pm`](packaging/mx-linux/nidooffice.pm)
 - **NixOS:** [`packaging/nixos/package.nix`](packaging/nixos/package.nix)
