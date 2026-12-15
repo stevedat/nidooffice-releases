@@ -10,7 +10,7 @@
   <a href="https://github.com/stevedat/nidooffice-releases/releases/latest"><img src="https://img.shields.io/github/v/release/stevedat/nidooffice-releases?label=Release&color=10b981" alt="Latest Release" /></a>
   <a href="https://apps.microsoft.com/detail/9PDPX3W5J6D3"><img src="https://img.shields.io/badge/Microsoft_Store-9PDPX3W5J6D3-0078D4?logo=microsoft" alt="Microsoft Store" /></a>
   <a href="https://github.com/stevedat/homebrew-tap"><img src="https://img.shields.io/badge/Homebrew-stevedat%2Ftap%2Fnidooffice-FBB040?logo=homebrew" alt="Homebrew Cask" /></a>
-  <a href="https://www.apache.org/licenses/LICENSE-2.0"><img src="https://img.shields.io/badge/License-Apache--2.0-38bdf8" alt="License" /></a>
+  <a href="../../LICENSE"><img src="https://img.shields.io/badge/License-Proprietary_(Free_Standard)-38bdf8" alt="License" /></a>
 </p>
 
 <p align="center">
@@ -34,6 +34,8 @@ Các liên kết dưới đây luôn tự động trỏ tới phiên bản chín
 | **Windows 10 / 11 (Portable)** | `x64` (Không cần quyền Admin) | [**NidoOffice-win-x64-portable.zip**](https://github.com/stevedat/nidooffice-releases/releases/latest/download/NidoOffice-win-x64-portable.zip) | Giải nén chạy ngay (`.zip`) |
 | **Windows 11 on ARM** | `arm64` (Snapdragon / Surface) | [**NidoOffice-win-arm64.exe**](https://github.com/stevedat/nidooffice-releases/releases/latest/download/NidoOffice-win-arm64.exe) | Bộ cài gốc ARM64 (`.exe`) |
 | **Windows Store (MSIX)** | `x64` & `arm64` | [**Microsoft Store — NidoOffice**](https://apps.microsoft.com/detail/9PDPX3W5J6D3) | Tự động cập nhật qua Microsoft Store |
+| **Linux (Debian / Ubuntu)** | `amd64` (`x86_64`) | [**NidoOffice-linux-x64.deb**](https://github.com/stevedat/nidooffice-releases/releases/latest/download/NidoOffice-linux-x64.deb) | Gói cài gốc `.deb` (Debian / Ubuntu) |
+| **Linux (Debian / Ubuntu)** | `arm64` | [**NidoOffice-linux-arm64.deb**](https://github.com/stevedat/nidooffice-releases/releases/latest/download/NidoOffice-linux-arm64.deb) | Gói cài gốc `.deb` (Debian / Ubuntu) |
 | **Linux** | `x86_64` | [**NidoOffice-linux-x64.AppImage**](https://github.com/stevedat/nidooffice-releases/releases/latest/download/NidoOffice-linux-x64.AppImage) | Gói độc lập `AppImage` |
 | **Linux** | `arm64` | [**NidoOffice-linux-arm64.AppImage**](https://github.com/stevedat/nidooffice-releases/releases/latest/download/NidoOffice-linux-arm64.AppImage) | Gói độc lập `AppImage` |
 

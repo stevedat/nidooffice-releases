@@ -1,33 +1,41 @@
-NidoOffice — Proprietary Software License
+NidoOffice — Proprietary Software License (Free Standard Edition)
 
 Copyright (c) 2026 NIDO HOLDINGS NEXT GENERATION COMPANY LIMITED.
 All Rights Reserved.
 
-CONFIDENTIAL AND PROPRIETARY
-
 This software, its compiled installers, binaries, command-line tools,
 visual assets, and accompanying documentation (collectively, the
-"Software") are the confidential and proprietary property of NIDO HOLDINGS
-NEXT GENERATION COMPANY LIMITED ("Nido Holdings").
+"Software") are the proprietary property of NIDO HOLDINGS NEXT GENERATION
+COMPANY LIMITED ("Nido Holdings").
 
-1. No Open-Source License Granted
-   No part of this Software may be copied, reproduced, republished, modified,
-   distributed, sublicensed, sold, or used to create derivative works without
-   prior written authorization from Nido Holdings.
+1. Free End-User License (Standard Edition)
+   Nido Holdings grants you a worldwide, royalty-free, non-exclusive,
+   non-transferable license to download, install, and use official builds
+   of NidoOffice Standard Edition for personal, educational, and
+   commercial purposes.
 
-2. Restrictions on Reverse Engineering
-   Except to the limited extent expressly permitted by applicable mandatory law,
-   you may not decompile, disassemble, decrypt, reverse engineer, tamper with
-   code signatures or runtime integrity protections, or attempt to derive the
-   source code or underlying algorithms of the Software.
+2. Proprietary Rights & Redistribution
+   NidoOffice is proprietary software; no open-source license is granted
+   to the Software itself. Except as expressly permitted in Section 1, you
+   may not modify, sell, sublicense, create derivative works from, or
+   redistribute the Software without prior written authorization from Nido
+   Holdings. For Linux distribution packaging or institutional mirror
+   authorization, please contact the address below.
 
-3. Third-Party Open-Source Components
-   Certain third-party open-source libraries bundled with NidoOffice remain
-   subject to their respective original licenses.
+3. Restrictions on Reverse Engineering
+   Except to the limited extent expressly permitted by applicable mandatory
+   law, you may not decompile, disassemble, decrypt, reverse engineer,
+   tamper with code signatures or runtime integrity protections, or attempt
+   to derive the source code or underlying algorithms of the Software.
 
-4. Disclaimer
-   THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-   IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-   FITNESS FOR A PARTICULAR PURPOSE, AND NONINFRINGEMENT.
+4. Third-Party Open-Source Components
+   Certain third-party open-source libraries bundled with NidoOffice
+   remain subject to their respective original licenses (such as Apache
+   License 2.0, MIT, and BSD licenses).
 
-For licensing inquiries, contact: support@nido-holdings.com
+5. Disclaimer
+   THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS
+   OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF
+   MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE, AND NONINFRINGEMENT.
+
+For licensing or distribution inquiries, contact: support@nido-holdings.com
