@@ -17,6 +17,9 @@ concurrency:
   group: arch-pacman-repo
   cancel-in-progress: false
 
+env:
+  ARCH_GPG_FPR: F2063B2AB5F69447FCDC85579D005D7A1FAC06FB
+
 jobs:
   resolve-version:
     name: Resolve Release Version
@@ -61,7 +64,7 @@ jobs:
           echo "sha256_aarch64=${SHA_ARM64}" >> "${GITHUB_OUTPUT}"
 
   build-arch-packages:
-    name: Build Pacman Packages (${{ matrix.arch }})
+    name: Build & Sign Pacman Packages (${{ matrix.arch }})
     needs: resolve-version
     runs-on: ubuntu-latest
     container:
@@ -75,22 +78,30 @@ jobs:
         run: |
           set -euo pipefail
           pacman-key --init
-          pacman -Sy --noconfirm --needed git curl tar zstd libarchive
+          pacman -Sy --noconfirm --needed git curl tar zstd libarchive gnupg
 
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Build nidooffice-bin .pkg.tar.zst and pacman repo database
+      - name: Build and GPG-sign nidooffice-bin package and repo database
         env:
           PKGVER: ${{ needs.resolve-version.outputs.version }}
           SHA_X86_64: ${{ needs.resolve-version.outputs.sha256_x86_64 }}
           SHA_AARCH64: ${{ needs.resolve-version.outputs.sha256_aarch64 }}
           TARGET_ARCH: ${{ matrix.arch }}
+          ARCH_GPG_PRIVATE_KEY: ${{ secrets.ARCH_GPG_PRIVATE_KEY }}
         run: |
           set -euo pipefail
+
+          if [[ -z "${ARCH_GPG_PRIVATE_KEY}" ]]; then
+            echo "::error::Missing ARCH_GPG_PRIVATE_KEY secret. Refusing to publish unsigned Arch packages."
+            exit 1
+          fi
+
           useradd -m builder
           WORK=/tmp/nido-build
-          mkdir -p "${WORK}" /tmp/repo-out
+          mkdir -p "${WORK}" /tmp/repo-out /home/builder/.gnupg
+          chmod 700 /home/builder/.gnupg
           cp packaging/aur/PKGBUILD "${WORK}/PKGBUILD"
 
           sed -i \
@@ -102,20 +113,52 @@ jobs:
           cp /etc/makepkg.conf "${WORK}/makepkg.conf"
           sed -i "s/^CARCH=.*/CARCH=\"${TARGET_ARCH}\"/" "${WORK}/makepkg.conf"
           sed -i "s/^PKGEXT=.*/PKGEXT='.pkg.tar.zst'/" "${WORK}/makepkg.conf"
-          chown -R builder:builder "${WORK}" /tmp/repo-out
+          chown -R builder:builder "${WORK}" /tmp/repo-out /home/builder/.gnupg
 
-          su - builder -c "cd '${WORK}' && makepkg --config '${WORK}/makepkg.conf' -d --noconfirm"
+          # Configure non-interactive gpg-agent and import sign-only GPG subkey
+          printf 'pinentry-mode loopback\n' > /home/builder/.gnupg/gpg.conf
+          printf 'allow-loopback-pinentry\n' > /home/builder/.gnupg/gpg-agent.conf
+          chmod 600 /home/builder/.gnupg/gpg.conf /home/builder/.gnupg/gpg-agent.conf
+          chown -R builder:builder /home/builder/.gnupg
+
+          printf '%s\n' "${ARCH_GPG_PRIVATE_KEY}" | su - builder -c "gpg --batch --import"
+          unset ARCH_GPG_PRIVATE_KEY
+
+          su - builder -c "gpg --list-secret-keys --with-colons '${ARCH_GPG_FPR}'" | grep "^fpr:::::::::${ARCH_GPG_FPR}:" >/dev/null
+
+          # Build and GPG-sign .pkg.tar.zst -> .pkg.tar.zst.sig
+          su - builder -c "cd '${WORK}' && makepkg --config '${WORK}/makepkg.conf' -d --noconfirm --sign --key '${ARCH_GPG_FPR}'"
 
           PKG_FILE=$(ls "${WORK}"/nidooffice-bin-*.pkg.tar.zst | head -n 1)
-          echo "Built package: ${PKG_FILE}"
-          cp "${PKG_FILE}" /tmp/repo-out/
+          SIG_FILE="${PKG_FILE}.sig"
+          test -f "${PKG_FILE}"
+          test -f "${SIG_FILE}"
+          echo "Built & signed package: ${PKG_FILE}"
 
+          cp "${PKG_FILE}" "${SIG_FILE}" /tmp/repo-out/
+          chown -R builder:builder /tmp/repo-out
+
+          # Build and GPG-sign pacman repo database (.db.tar.gz.sig & .files.tar.gz.sig)
+          su - builder -c "cd /tmp/repo-out && repo-add --sign --key '${ARCH_GPG_FPR}' nidooffice.db.tar.gz ./*.pkg.tar.zst"
+
+          # Replace symlinks with real files so GitHub Releases serves .db and .db.sig directly
           cd /tmp/repo-out
-          repo-add nidooffice.db.tar.gz ./*.pkg.tar.zst
-          # Replace symlinks with real files so GitHub Releases serves /nidooffice.db directly
-          rm -f nidooffice.db nidooffice.files
+          rm -f nidooffice.db nidooffice.db.sig nidooffice.files nidooffice.files.sig
           cp nidooffice.db.tar.gz nidooffice.db
+          cp nidooffice.db.tar.gz.sig nidooffice.db.sig
           cp nidooffice.files.tar.gz nidooffice.files
+          cp nidooffice.files.tar.gz.sig nidooffice.files.sig
+          cp "${GITHUB_WORKSPACE}/packaging/arch/nidooffice-arch.asc" /tmp/repo-out/nidooffice-arch.asc
+
+          # Cryptographically verify all generated signatures against committed public key before upload
+          VERIFY_HOME=$(mktemp -d)
+          chmod 700 "${VERIFY_HOME}"
+          GNUPGHOME="${VERIFY_HOME}" gpg --batch --import /tmp/repo-out/nidooffice-arch.asc
+          for sig in /tmp/repo-out/*.pkg.tar.zst.sig /tmp/repo-out/nidooffice.db.sig /tmp/repo-out/nidooffice.files.sig; do
+            echo "Verifying ${sig}..."
+            GNUPGHOME="${VERIFY_HOME}" gpg --batch --verify "${sig}" "${sig%.sig}"
+          done
+          rm -rf "${VERIFY_HOME}" /home/builder/.gnupg
           ls -lh /tmp/repo-out
 
       - name: Upload built repo artifact
@@ -126,7 +169,7 @@ jobs:
           retention-days: 1
 
   publish-arch-repos:
-    name: Publish Arch Pacman Releases
+    name: Publish Signed Arch Pacman Releases
     needs: [resolve-version, build-arch-packages]
     runs-on: ubuntu-latest
     strategy:
@@ -150,26 +193,33 @@ jobs:
           TAG="arch-${TARGET_ARCH}"
           TITLE="Arch Linux Pacman Repository (${TARGET_ARCH}) — v${PKGVER}"
           NOTES=$(printf '%s\n' \
-            "Automated Arch Linux Pacman repository for **NidoOffice v${PKGVER}** (\`${TARGET_ARCH}\`)." \
+            "Automated, GPG-signed Arch Linux Pacman repository for **NidoOffice v${PKGVER}** (\`${TARGET_ARCH}\`)." \
             "" \
             "Marked as a prerelease so \`/releases/latest\` remains pinned to standard \`vX.Y.Z\` releases." \
             "" \
-            "### Add to \`/etc/pacman.conf\`" \
+            "### 1. Import & Trust Official Signing Key" \
+            "Primary Fingerprint: \`${ARCH_GPG_FPR}\`" \
+            "\`\`\`bash" \
+            "curl -fsSL https://raw.githubusercontent.com/${GITHUB_REPOSITORY}/main/packaging/arch/nidooffice-arch.asc | sudo pacman-key --add -" \
+            "sudo pacman-key --lsign-key ${ARCH_GPG_FPR}" \
+            "\`\`\`" \
+            "" \
+            "### 2. Add to \`/etc/pacman.conf\`" \
             "\`\`\`ini" \
             "[nidooffice]" \
-            "SigLevel = Optional TrustAll" \
+            "SigLevel = Required DatabaseRequired" \
             "Server = https://github.com/${GITHUB_REPOSITORY}/releases/download/arch-\$arch" \
             "\`\`\`" \
             "" \
-            "Then run:" \
+            "### 3. Install" \
             "\`\`\`bash" \
-            "sudo pacman -Sy nidooffice-bin" \
+            "sudo pacman -Syu nidooffice-bin" \
             "\`\`\`")
 
           if gh release view "${TAG}" -R "${GITHUB_REPOSITORY}" >/dev/null 2>&1; then
             OLD_ASSETS=$(gh api "repos/${GITHUB_REPOSITORY}/releases/tags/${TAG}" --jq '.assets[].name')
             for asset in ${OLD_ASSETS}; do
-              if [[ "${asset}" == nidooffice-bin-*.pkg.tar.zst ]]; then
+              if [[ "${asset}" == nidooffice-bin-*.pkg.tar.zst || "${asset}" == nidooffice-bin-*.pkg.tar.zst.sig ]]; then
                 gh release delete-asset "${TAG}" "${asset}" -R "${GITHUB_REPOSITORY}" --yes || true
               fi
             done
@@ -181,18 +231,30 @@ jobs:
           gh release upload "${TAG}" repo-files/* -R "${GITHUB_REPOSITORY}" --clobber
 
   verify-live-pacman-install:
-    name: Verify Live pacman -Sy nidooffice-bin (x86_64)
+    name: Verify Live GPG-Signed pacman Install
     needs: [resolve-version, publish-arch-repos]
     runs-on: ubuntu-latest
     container:
       image: archlinux:latest
     steps:
-      - name: Configure [nidooffice] repo and install via pacman
+      - name: Verify pacman-key trust, Required DatabaseRequired install (x86_64) & aarch64 signatures
         env:
           PKGVER: ${{ needs.resolve-version.outputs.version }}
         run: |
           set -euo pipefail
-          printf '\n[nidooffice]\nSigLevel = Optional TrustAll\nServer = https://github.com/%s/releases/download/arch-$arch\n' "${GITHUB_REPOSITORY}" >> /etc/pacman.conf
+
+          # 1. Initialize Arch keyring and trust the live NidoOffice signing key by pinned fingerprint
+          pacman-key --init
+          pacman-key --populate archlinux
+
+          curl -fsSL "https://github.com/${GITHUB_REPOSITORY}/releases/download/arch-x86_64/nidooffice-arch.asc" -o /tmp/nidooffice-arch.asc
+          gpg --show-keys --with-colons /tmp/nidooffice-arch.asc | grep "^fpr:::::::::${ARCH_GPG_FPR}:" >/dev/null
+          pacman-key --add /tmp/nidooffice-arch.asc
+          pacman-key --finger "${ARCH_GPG_FPR}"
+          pacman-key --lsign-key "${ARCH_GPG_FPR}"
+
+          # 2. Configure [nidooffice] with strict cryptographic verification (NO Optional / NO TrustAll)
+          printf '\n[nidooffice]\nSigLevel = Required DatabaseRequired\nServer = https://github.com/%s/releases/download/arch-$arch\n' "${GITHUB_REPOSITORY}" >> /etc/pacman.conf
 
           pacman -Sy --noconfirm
           pacman -Si nidooffice-bin
@@ -208,3 +270,17 @@ jobs:
           echo "Installed: ${INSTALLED_VER}"
           [[ "${INSTALLED_VER}" == "nidooffice-bin ${PKGVER}-1" ]]
           /usr/bin/nidooffice-cli --version
+
+          # 3. Also cryptographically verify live aarch64 database & package signatures
+          VERIFY_HOME=$(mktemp -d)
+          chmod 700 "${VERIFY_HOME}"
+          GNUPGHOME="${VERIFY_HOME}" gpg --batch --import /tmp/nidooffice-arch.asc
+          mkdir -p /tmp/verify-aarch64
+          BASE_ARM="https://github.com/${GITHUB_REPOSITORY}/releases/download/arch-aarch64"
+          for f in nidooffice.db nidooffice.files "nidooffice-bin-${PKGVER}-1-aarch64.pkg.tar.zst"; do
+            curl -fsSL "${BASE_ARM}/${f}" -o "/tmp/verify-aarch64/${f}"
+            curl -fsSL "${BASE_ARM}/${f}.sig" -o "/tmp/verify-aarch64/${f}.sig"
+            GNUPGHOME="${VERIFY_HOME}" gpg --batch --verify "/tmp/verify-aarch64/${f}.sig" "/tmp/verify-aarch64/${f}"
+          done
+          rm -rf "${VERIFY_HOME}" /tmp/verify-aarch64 /tmp/nidooffice-arch.asc
+          echo "ALL LIVE x86_64 & aarch64 GPG SIGNATURES VERIFIED 100%"

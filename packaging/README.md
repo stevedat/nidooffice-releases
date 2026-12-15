@@ -16,19 +16,25 @@ Per Section 2(a) of [`../LICENSE`](../LICENSE), Nido Holdings authorizes Linux d
 | **MX Linux (`mx-packageinstaller`)** | [`mx-linux/nidooffice.pm`](mx-linux/nidooffice.pm) | `amd64` | `NidoOffice-linux-x64.deb` |
 | **NixOS (`nixpkgs` / Flake)** | [`nixos/package.nix`](nixos/package.nix) | `x86_64-linux`, `aarch64-linux` | `NidoOffice-${version}{,-arm64}.AppImage` |
 
-### Quick Install on Arch Linux & Derivatives (Live Self-Hosted Pacman Repo)
+### Quick Install on Arch Linux & Derivatives (GPG-Signed Live Pacman Repo)
 
-An automated Pacman repository (built and verified via GitHub Actions on every release for both `x86_64` and `aarch64`) is hosted directly on GitHub Releases (`arch-x86_64` and `arch-aarch64`):
+An automated, **GPG-signed** Pacman repository (built, cryptographically signed, and E2E-verified via GitHub Actions on every release for both `x86_64` and `aarch64`) is hosted directly on GitHub Releases (`arch-x86_64` and `arch-aarch64`).
+
+- **Signing Key:** [`arch/nidooffice-arch.asc`](arch/nidooffice-arch.asc) (`NidoOffice Arch Linux Repository <support@nido-holdings.com>`)
+- **Primary Fingerprint:** `F206 3B2A B5F6 9447 FCDC 8557 9D00 5D7A 1FAC 06FB`
 
 ```bash
-# Option 1 (Recommended): One-line Pacman repo setup + auto-updating install
+# Option 1 (Recommended): One-line GPG key import + Pacman repo setup + install
 curl -fsSL https://raw.githubusercontent.com/stevedat/nidooffice-releases/main/packaging/arch/install-pacman-repo.sh | bash
 
-# Option 2: Manual /etc/pacman.conf configuration
+# Option 2: Manual GPG key trust + /etc/pacman.conf configuration
+curl -fsSL https://raw.githubusercontent.com/stevedat/nidooffice-releases/main/packaging/arch/nidooffice-arch.asc | sudo pacman-key --add -
+sudo pacman-key --lsign-key F2063B2AB5F69447FCDC85579D005D7A1FAC06FB
+
 cat <<'EOF' | sudo tee -a /etc/pacman.conf
 
 [nidooffice]
-SigLevel = Optional TrustAll
+SigLevel = Required DatabaseRequired
 Server = https://github.com/stevedat/nidooffice-releases/releases/download/arch-$arch
 EOF
 sudo pacman -Syu nidooffice-bin
