@@ -10,11 +10,23 @@ Per Section 2(a) of [`../LICENSE`](../LICENSE), Nido Holdings authorizes Linux d
 
 | Ecosystem | Path | Supported Arch | Upstream Asset |
 | :--- | :--- | :--- | :--- |
-| **Arch / Manjaro / Garuda / CachyOS / BigLinux / Omarchy (AUR)** | [`aur/PKGBUILD`](aur/PKGBUILD) & [`aur/.SRCINFO`](aur/.SRCINFO) | `x86_64`, `aarch64` | `nidooffice_${pkgver}_{amd64,arm64}.deb` |
+| **Arch / Manjaro / Garuda / CachyOS / BigLinux / Omarchy (AUR / `makepkg`)** | [`aur/PKGBUILD`](aur/PKGBUILD) & [`aur/.SRCINFO`](aur/.SRCINFO) | `x86_64`, `aarch64` | `nidooffice_${pkgver}_{amd64,arm64}.deb` |
 | **Ubuntu / Debian / Mint / Zorin / Pop!_OS (`deb-get`)** | [`deb-get/nidooffice`](deb-get/nidooffice) | `amd64`, `arm64` | `nidooffice_*_{amd64,arm64}.deb` |
 | **Rhino Linux / Debian / Ubuntu (`Pacstall`)** | [`pacstall/nidooffice-deb.pacscript`](pacstall/nidooffice-deb.pacscript) | `amd64`, `arm64` | `nidooffice_${pkgver}_{amd64,arm64}.deb` |
 | **MX Linux (`mx-packageinstaller`)** | [`mx-linux/nidooffice.pm`](mx-linux/nidooffice.pm) | `amd64` | `NidoOffice-linux-x64.deb` |
 | **NixOS (`nixpkgs` / Flake)** | [`nixos/package.nix`](nixos/package.nix) | `x86_64-linux`, `aarch64-linux` | `NidoOffice-${version}{,-arm64}.AppImage` |
+
+### Quick Install on Arch Linux & Derivatives (Works Immediately Without AUR)
+
+```bash
+# Option 1: Build & install native pacman package directly from this repo
+git clone --depth 1 https://github.com/stevedat/nidooffice-releases.git /tmp/nidooffice-pkg && \
+  (cd /tmp/nidooffice-pkg/packaging/aur && makepkg -si) && \
+  rm -rf /tmp/nidooffice-pkg
+
+# Option 2: Universal AppImage with auto-updates via AM / AppMan (already live)
+am -i nidooffice
+```
 
 ## Upstream `.deb` Runtime Metadata (`v0.13.4`)
 
