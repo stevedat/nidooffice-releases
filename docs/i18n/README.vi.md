@@ -71,8 +71,8 @@ NidoOffice tích hợp sẵn **22 ngôn ngữ giao diện**:
 - **Soạn thảo Văn bản (`.docx` / `.odt`):** Bảo toàn cấu trúc OOXML cấp độ byte, theo dõi thay đổi của AI (`Tracked AI Diffs`) cho phép chấp nhận hoặc hoàn tác từng đoạn bằng 1 cú nhấp, menu chuột phải **`Tác vụ nhanh AI ▸`** và kệ **6 mẫu tài liệu Offline (`Starter templates`)** chuẩn văn phòng & giáo dục Việt Nam.
 - **Bảng tính Tốc độ Cao (`.xlsx`):** Vận hành bởi nhân tính toán gốc viết bằng **Rust (`xlsx-sidecar`)**, hỗ trợ hơn 400 hàm Excel, Pivot Table, biểu đồ, định dạng có điều kiện và xử lý hàng trăm nghìn dòng mượt mà trên cả `x64` và `arm64`.
 - **Trình chiếu Chuyên nghiệp (`.pptx` / `.odp`):** Thiết kế Slide Master, hình khối vector, ghi chú diễn giả, chế độ thuyết trình và trích dẫn AI `[Slide N]` nhấp nhảy trang tức thì.
-- **PDF Studio, Ký Số USB Token Ngoại Tuyến (`PKCS#11`), OCR Tiếng Việt & Thuế XML (`eTax`):** Ký số PDF ngoại tuyến bằng USB Token phần cứng (`PKCS#11`), macOS Keychain, Windows Certificate Store hoặc tệp `.p12`/`.pfx` chuẩn Nghị định 30/eIDAS; chỉnh sửa PDF trực tiếp, rà soát hậu kỳ OCR và đọc tờ khai/hóa đơn `.xml`.
-- **Truyền tệp Nội bộ `NidoDrop` (Auto-Stop TTL) & Bộ gõ `Sen Việt` (`VieLotusIM`):** Chia sẻ file giữa máy tính và điện thoại qua mã QR Wi-Fi nội bộ với cơ chế tự ngắt sau 15 phút / 30 phút / 1 giờ / 4 giờ; tích hợp sẵn bộ gõ tiếng Việt tốc độ cao.
+- **PDF Studio, Ký Số Ngoại Tuyến & Xác thực OpenVNPKI (`PKCS#11`), OCR Tiếng Việt & Thuế XML (`eTax`):** Ký số và xác thực PDF ngoại tuyến bằng USB Token phần cứng (`PKCS#11`), macOS Keychain, Windows Certificate Store, tệp `.p12`/`.pfx` kèm chuỗi tin cậy CA Việt Nam (OpenVNPKI) chuẩn Nghị định 30/eIDAS; chỉnh sửa PDF trực tiếp, rà soát hậu kỳ OCR và đọc tờ khai/hóa đơn `.xml`.
+- **Nido Space (`.nido/`), Trình chiếu Không dây LAN, `NidoDrop` & Bộ gõ `VieLotusIM`:** Quản lý thư mục hồ sơ/dự án theo ranh giới nguồn chỉ-đọc được bảo vệ bằng code, đối chiếu băm SHA-256 nguồn gốc và checklist kiểm tra (dựa trên thư viện mã nguồn mở [`@nido/space`](https://github.com/stevedat/nido-space)); trình chiếu không dây qua mạng nội bộ QR/PIN; truyền tệp `NidoDrop` (tự ngắt TTL) và bộ gõ tiếng Việt `VieLotusIM`.
 - **Công cụ `nidooffice` CLI, 29 Công cụ MCP Server & Kết nối 1-chạm Tài khoản ChatGPT:** Đăng nhập trực tiếp tài khoản ChatGPT có sẵn (`Free`, `Go`, `Plus`, `Pro`) qua trình duyệt OAuth không cần API Key, hoặc kết nối với Nido AI, các CLI cục bộ (Claude Code, Codex, Antigravity, Cursor, Kiro), Local LLM (Ollama, LM Studio, vLLM) và khóa API riêng (BYOK).
 
 ---
@@ -88,6 +88,14 @@ NidoOffice tích hợp sẵn **22 ngôn ngữ giao diện**:
 | **Kích hoạt AI đám mây tức thì không cần tự cấu hình API Key** | 🔒 | ✅ **Tự động kích hoạt** |
 | **Đồng bộ quyền lợi giữa Mac App Store, Microsoft Store & Bản tải Web** | 🔒 | ✅ **Liên kết 1 tài khoản** |
 | **46+ Kỹ năng AI chuyên ngành & Kho học liệu / hồ sơ gốc Master (`Educenter.app`)** | 🔒 | ✅ **Đồng bộ đầy đủ** |
+
+---
+
+## 🧩 Hệ Sinh Thái Mã Nguồn Mở & Giấy Phép Bên Thứ Ba
+
+- **[`@nido/space`](https://github.com/stevedat/nido-space)** *(Apache-2.0)* — Đặc tả & engine `.nido/` Local Space không phụ thuộc ngoài: bảo vệ ranh giới ghi bằng code, kiểm chứng nguồn gốc SHA-256 và checklist rà soát.
+- **[`nidooffice-mcp`](https://github.com/stevedat/nidooffice-mcp)** *(MIT)* — Máy chủ MCP mã nguồn mở cho tự động hóa tài liệu văn phòng cục bộ.
+- **Thông báo giấy phép bên thứ ba:** Mỗi gói cài đặt NidoOffice đều đính kèm đầy đủ tệp `THIRD-PARTY-NOTICES.txt` (bao gồm thông báo Apache-2.0 của các thành phần nguồn mở và toàn bộ thư viện npm/Rust đi kèm) bên trong thư mục tài nguyên ứng dụng cùng [LICENSE](./LICENSE).
 
 ---
 

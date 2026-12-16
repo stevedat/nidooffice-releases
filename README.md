@@ -94,8 +94,8 @@ NidoOffice supports **22 interface languages** out of the box:
 - **Word Processor (`.docx` / `.odt`):** Byte-preserving OOXML engine, **Tracked AI Diffs** with one-click accept/reject per paragraph, right-click **`AI Quick Actions ▸`** context menu, and **6 Offline Starter Templates** for business, administration, and education.
 - **High-Speed Spreadsheets (`.xlsx`):** Powered by a native **Rust (`xlsx-sidecar`)** calculation engine supporting 400+ Excel formulas, Pivot Tables, charts, conditional formatting, and hundreds of thousands of rows on both `x64` and `arm64`.
 - **Presentations (`.pptx` / `.odp`):** Slide Master editor, vector shapes, speaker notes, presenter view, and clickable `[Slide N]` AI citations.
-- **PDF Studio, Offline Digital Signatures (PKCS#11 USB Token), OCR & XML eTax Reader:** Sign PDFs offline with hardware USB Tokens (PKCS#11), macOS Keychain, Windows Certificate Store, or `.p12`/`.pfx` certificates; edit PDF text in place via PDFium, verify scanned OCR text, and inspect electronic tax/invoice `.xml` files.
-- **`NidoDrop` Local Wi-Fi File Transfer (Auto-Stop TTL) & `VieLotusIM` Input Method:** Share files between PC and phone over local Wi-Fi QR code with automatic session shutoff (15m / 30m / 1h / 4h); built-in Vietnamese input method.
+- **PDF Studio, OpenVNPKI Offline Digital Signatures (PKCS#11 USB Token), OCR & XML eTax Reader:** Sign and verify PDFs offline with hardware USB Tokens (PKCS#11), macOS Keychain, Windows Certificate Store, `.p12`/`.pfx` certificates, and Vietnam CA trust-chain verification (OpenVNPKI); edit PDF text in place via PDFium, verify scanned OCR text, and inspect electronic tax/invoice `.xml` files.
+- **Nido Space (`.nido/`), Universal Wireless Casting, `NidoDrop` & `VieLotusIM`:** Organize local project folders with code-enforced read-only source boundaries, SHA-256 source freshness checks, and verification checklists (powered by open-source [`@nido/space`](https://github.com/stevedat/nido-space)); cast documents/slides wirelessly over local Wi-Fi QR/PIN; share files via `NidoDrop` (Auto-Stop TTL) and type Vietnamese natively with `VieLotusIM`.
 - **`nidooffice` CLI, 29 MCP Server Tools & 1-Click ChatGPT Sign-In:** Sign in directly with your existing ChatGPT account (`Free`, `Go`, `Plus`, or `Pro`) via browser OAuth with zero API key setup, or connect with Nido AI, local coding CLIs (Claude Code, Codex, Antigravity, Cursor, Kiro), Local LLMs (Ollama, LM Studio, vLLM), and personal API keys (BYOK).
 
 ---
@@ -119,6 +119,16 @@ NidoOffice supports **22 interface languages** out of the box:
 | **Zero-Config Cloud AI (Claude, GPT, Gemini via Nido AI)** | 🔒 | ✅ **Instant Activation** |
 | **Cross-Device Sync (Mac App Store, Microsoft Store & Direct Web Builds)** | 🔒 | ✅ **Unified Cloud Account** |
 | **46+ Specialized AI Skills & `Educenter.app` Master Resource Library** | 🔒 | ✅ **Full Access** |
+
+---
+
+## 🧩 Open-Source Ecosystem & Third-Party Notices
+
+NidoOffice builds on and contributes back to open-source standards:
+
+- **[`@nido/space`](https://github.com/stevedat/nido-space)** *(Apache-2.0)* — Zero-dependency `.nido/` Local Space specification, SHA-256 source lineage, verification checklists, and code-enforced write-boundary engine.
+- **[`nidooffice-mcp`](https://github.com/stevedat/nidooffice-mcp)** *(MIT)* — Open-source MCP server for local document automation.
+- **Third-Party Licenses:** Every NidoOffice desktop bundle ships the full `THIRD-PARTY-NOTICES.txt` (including Apache-2.0 upstream attributions and all bundled npm/Rust dependency licenses) inside the application's resources alongside [LICENSE](./LICENSE).
 
 ---
 
